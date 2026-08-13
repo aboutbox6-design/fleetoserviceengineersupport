@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fleetworth Automotive - Professional Enterprise Portal</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- PDF Generation Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #0f172a;
+            --primary-accent: #1e293b;
+            --brand-blue: #2563eb;
+            --brand-hover: #1d4ed8;
+            --accent-green: #10b981;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border-light: #e2e8f0;
+            --sidebar-width: 270px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-dark); min-height: 100vh; display: flex; overflow-x: hidden; }
+
+        .sidebar {
+            width: var(--sidebar-width); background: #0f172a; color: #ffffff; display: flex; flex-direction: column;
+            position: fixed; top: 0; bottom: 0; left: 0; z-index: 1000; border-right: 1px solid #1e293b;
+            box-shadow: 4px 0 25px rgba(0,0,0,0.1); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-brand { padding: 24px 20px; border-bottom: 1px solid #1e293b; display: flex; align-items: center; gap: 12px; }
+        .brand-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--brand-blue), #3b82f6); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4); }
+        .brand-details h2 { font-size: 15px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: #ffffff; line-height: 1.2; }
+        .brand-details span { font-size: 11px; color: #94a3b8; font-weight: 500; }
+
+        .sidebar-menu { list-style: none; padding: 20px 12px; flex: 1; overflow-y: auto; }
+        .menu-category { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #475569; letter-spacing: 1px; margin: 15px 12px 8px 12px; }
+        .sidebar-menu li { margin-bottom: 4px; }
+        .menu-btn {
+            width: 100%; background: transparent; border: none; color: #94a3b8; padding: 12px 14px;
+            border-radius: 8px; font-size: 13.5px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 12px;
+            transition: all 0.2s ease; text-align: left;
+        }
+        .menu-btn i { font-size: 16px; width: 22px; text-align: center; }
+        .menu-btn:hover { background: rgba(255, 255, 255, 0.05); color: #f8fafc; }
+        .menu-btn.active { background: var(--brand-blue); color: #ffffff; font-weight: 600; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); }
+
+        .sidebar-footer { padding: 18px 20px; border-top: 1px solid #1e293b; background: #090d16; }
+        .user-profile { display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; background: #334155; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #38bdf8; font-size: 14px; }
+        .user-info h4 { font-size: 13px; color: #f1f5f9; font-weight: 600; }
+        .user-info p { font-size: 11px; color: #64748b; }
+
+        .main-wrapper { margin-left: var(--sidebar-width); flex: 1; padding: 24px; min-height: 100vh; width: calc(100% - var(--sidebar-width)); }
+        .topbar { background: #ffffff; border: 1px solid var(--border-light); border-radius: 12px; padding: 14px 24px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; }
+        .topbar-title h1 { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+        .topbar-title p { font-size: 12px; color: var(--text-muted); }
+        .status-pill { background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+        .mobile-toggle { display: none; background: #f1f5f9; border: 1px solid var(--border-light); padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .card { background: var(--card-bg); border-radius: 14px; border: 1px solid var(--border-light); overflow: hidden; margin-bottom: 25px; }
+        .card-header { background: linear-gradient(135deg, #0f172a, #1e293b); color: white; padding: 20px 28px; text-align: center; }
+        .card-header h2 { font-size: 20px; font-weight: 700; text-transform: uppercase; }
+        .card-body { padding: 28px; }
+
+        .form-section { margin-bottom: 24px; background: #f8fafc; padding: 20px; border-radius: 10px; border: 1px solid #f1f5f9; }
+        .form-section h3 { font-size: 14px; color: var(--brand-blue); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 18px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+
+        .row-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 640px) { .row-grid-2 { grid-template-columns: repeat(2, 1fr); } .row-grid-3 { grid-template-columns: repeat(3, 1fr); } .full-span { grid-column: 1 / -1; } }
+
+        .input-group label { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 6px; text-transform: uppercase; }
+        .input-group input, .input-group select, .input-group textarea { padding: 11px 14px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 14px; width: 100%; }
+        .phone-input { display: flex; border: 1px solid var(--border-light); border-radius: 8px; overflow: hidden; }
+        .country-code { background: #f1f5f9; padding: 11px 14px; font-size: 14px; color: #64748b; font-weight: 600; }
+        .phone-input input { border: none; }
+
+        .action-buttons { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 24px; }
+        .btn-action { background: var(--brand-blue); color: #ffffff; border: none; padding: 13px 28px; font-size: 14px; font-weight: 600; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 320px; }
+        .btn-action:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-download { background: var(--accent-green); }
+        .btn-reset-form { background: #dc2626; }
+        .btn-reset-form:hover { background: #b91c1c; }
+        .mini-success-msg { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding: 8px 18px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 20px; color: #047857; font-size: 13px; font-weight: 600; }
+
+        /* TRAVEL & CONVEYANCE STYLES */
+        .page-original-style { font-family: Arial, sans-serif !important; background: #fff; padding: 20px; max-width: 1100px; margin: auto; border: 1px solid #ccc; color: #000; box-shadow: 0 0 10px rgba(0,0,0,0.05); border-radius: 8px; }
+        .page-original-style .title { text-align: center; font-size: 18px; font-weight: bold; margin: 0; }
+        .page-original-style .company { text-align: center; font-size: 14px; font-weight: bold; color: #000; margin: 5px 0 15px 0; }
+        .page-original-style table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12px; table-layout: fixed; }
+        .page-original-style th, .page-original-style td { border: 1px solid #555; padding: 5px; text-align: center; box-sizing: border-box; }
+        .page-original-style th { background: #f1f5f9; font-weight: bold; }
+        .page-original-style input { width: 95%; border: none; outline: none; background: transparent; font-size: 12px; }
+        .page-original-style input[type="number"] { text-align: right; -moz-appearance: textfield; }
+        .page-original-style input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+        
+        .page-original-style input[type="date"]::-webkit-calendar-picker-indicator {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+        }
+        .page-original-style input[type="date"] { position: relative; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+
+        /* PROFILE TABLE BORDER FIX */
+        .page-original-style .info-table { border: 1px solid #555 !important; }
+        .page-original-style .info-table td { border: 1px solid #555 !important; padding: 6px; text-align: left; width: 33.33%; }
+        .page-original-style .info-table input { border-bottom: 1px dashed #999; width: 65%; }
+        
+        .page-original-style .bottom-table { width: 100% !important; margin-bottom: 0; }
+        .page-original-style .bottom-table td { padding: 8px; text-align: left; vertical-align: top; width: 33.33% !important; height: 95px; }
+        .page-original-style .bottom-table input { border-bottom: 1px dashed #999; width: 85%; margin-top: 5px; }
+        .page-original-style .bottom-table input[type="date"] { width: 130px !important; text-align: left; }
+        
+        #words { font-weight: bold; color: #000; border: none !important; width: 95%; font-size: 12px; margin-top: 5px; }
+
+        .btn-zone { display: flex; gap: 10px; justify-content: flex-end; margin-top: 15px; }
+        .btn-zone .btn { background: #000000; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+        .btn-zone .btn-print { background: #334155; }
+        .btn-zone .btn-reset { background: #dc2626; }
+
+        /* DAILY TRACKER & MONEY TRACKER */
+        .box-tracker { max-width: 500px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; border: 1px solid var(--border-light); width: 100%; }
+        .tracker-row { border: 1px solid #e2e8f0; padding: 14px; margin-bottom: 14px; background: #f8fafc; border-radius: 8px; }
+        .tracker-title { font-weight: bold; color: #1e293b; margin: 12px 0 6px 0; font-size: 12px; text-transform: uppercase; }
+        .box-tracker input, .box-tracker select { margin: 6px 0; padding: 10px; width: 100%; border: 1px solid var(--border-light); border-radius: 6px; }
+        .box-tracker button { padding: 12px; margin: 6px 0; cursor: pointer; width: 100%; font-weight: bold; border-radius: 6px; border: none; color: white; }
+        .btn-add-tracker { background: #3b82f6; } .btn-gsh { background: #10b981; } .btn-pdf { background: #059669; } .btn-clr { background: #f59e0b; }
+        .btn-del { background: #ef4444; width: auto !important; float: right; padding: 4px 10px !important; font-size: 11px !important; }
+        #pdf-view { display: none; }
+
+        .tracker-card { background-color: #ffffff; border-radius: 14px; border: 1px solid var(--border-light); width: 100%; max-width: 480px; padding: 28px; margin: 0 auto; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .tracker-card .title { font-size: 20px; font-weight: bold; text-transform: uppercase; margin-bottom: 20px; color: #1e293b; text-align: center; }
+        .tracker-card .dashboard { display: flex; background: #f8fafc; border-radius: 10px; padding: 16px; margin-bottom: 20px; border: 1px solid #f1f5f9; gap: 10px; }
+        .tracker-card .dash-box { flex: 1; text-align: center; }
+        .tracker-card .dash-label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
+        .tracker-card .dash-value { font-size: 20px; font-weight: bold; margin-top: 5px; }
+        .tracker-card .text-green { color: #10b981; } .tracker-card .text-red { color: #ef4444; }
+        
+        .add-cash-container { display: flex; gap: 10px; margin-bottom: 20px; }
+        .add-cash-container input { flex: 1; padding: 11px 14px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 14px; }
+        
+        .btn-add { background: var(--accent-green); color: white; border: none; padding: 11px 22px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: background 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-add:hover { background: #059669; }
+        .btn-add:disabled { opacity: 0.7; cursor: not-allowed; }
+        
+        .btn-submit { background: var(--brand-blue); color: white; border: none; padding: 13px; font-size: 15px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 18px; transition: background 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-submit:hover { background: var(--brand-hover); }
+        .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+        
+        .tracker-card input, .tracker-card select { width: 100%; padding: 11px 14px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 14px; margin-top: 4px; }
+        #moneySuccessBox { display: none; text-align: center; margin-top: 15px; padding: 10px; background: #ecfdf5; border-radius: 8px; border: 1px solid #a7f3d0; }
+
+        @media (max-width: 900px) { .sidebar { transform: translateX(-100%); } .sidebar.open { transform: translateX(0); } .main-wrapper { margin-left: 0; width: 100%; padding: 16px; } .mobile-toggle { display: block; } }
+
+        /* PRINT CONFIGURATION */
+        @media print {
+            .btn-zone, .sidebar, .topbar, .mobile-toggle, .box-tracker, .action-buttons { display: none !important; } 
+            @page { size: A4 landscape; margin: 8mm; } 
+            body { background: #fff !important; padding: 0 !important; }
+            .main-wrapper { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+            .tab-content { display: none !important; }
+            .tab-content.active { display: block !important; }
+            .page-original-style { box-shadow: none !important; border: none !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
+            .page-original-style th { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .page-original-style input { border: none !important; background: transparent !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i class="fa-solid fa-car-battery"></i></div>
+            <div class="brand-details">
+                <h2>Fleetworth Automotive Pvt Ltd ®</h2>
+                <span>SERVICE COMES FIRST</span>
+            </div>
+        </div>
+
+        <ul class="sidebar-menu">
+            <div class="menu-category">Service & Claims</div>
+            <li>
+                <button class="menu-btn active" onclick="switchTab('tab-service', 'Service & Support Portal')">
+                    <i class="fa-solid fa-clipboard-check"></i> <span>Service Form</span>
+                </button>
+            </li>
+            <li>
+                <button class="menu-btn" onclick="switchTab('tab-claim', 'Dealer Claim & Return Record')">
+                    <i class="fa-solid fa-shield-halved"></i> <span>Dealer Claim Record</span>
+                </button>
+            </li>
+
+            <div class="menu-category">Finance & Expenses</div>
+            <li>
+                <button class="menu-btn" onclick="switchTab('tab-expense', 'Daily Expense Tracker')">
+                    <i class="fa-solid fa-route"></i> <span>Daily Expense Tracker</span>
+                </button>
+            </li>
+            <li>
+                <button class="menu-btn" onclick="switchTab('tab-money', 'Personal Balance & Money Tracker')">
+                    <i class="fa-solid fa-wallet"></i> <span>My Money Tracker</span>
+                </button>
+            </li>
+            <li>
+                <button class="menu-btn" onclick="switchTab('tab-conveyance', 'Travel & Conveyance Expense Sheet')">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> <span>Travel Expense Sheet</span>
+                </button>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">Fleeto</div>
+                <div class="user-info">
+                    <h4>Fleetworth Automotive Pvt Ltd</h4>
+                    <p>Service Technician</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="main-wrapper">
+        <header class="topbar">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+                <div class="topbar-title">
+                    <h1 id="pageTitle">Service & Support Portal</h1>
+                    <p>Fleetworth Automotive Smart Enterprise Portal</p>
+                </div>
+            </div>
+            <div class="status-pill">System Online</div>
+        </header>
+
+        <!-- SECTION 1: SERVICE FORM -->
+        <section id="tab-service" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <h2>SMART SOLUTIONS TECHNOLOGY</h2>
+                    <p>Service & Support Management Portal</p>
+                </div>
+                <div class="card-body">
+                    <form id="serviceForm">
+                        <div class="form-section">
+                            <h3><i class="fa-solid fa-clipboard-list"></i> Complaint & Sale Details / অভিযোগ ও বিক্রয় সংক্রান্ত বিবরণ</h3>
+                            <div class="row-grid row-grid-2">
+                                <div class="input-group">
+                                    <label>Complain No / অভিযোগ নম্বর *</label>
+                                    <input type="text" id="COMPLAINT_NUMBER" name="COMPLAINT_NUMBER" placeholder="e.g. CMP-1024" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>Date of Complain / অভিযোগের তারিখ *</label>
+                                    <input type="date" id="COMPLAINT_DATE" name="COMPLAINT_DATE" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>FLEETO Invoice Number / ফ্লীটো ইনভয়েস নম্বর</label>
+                                    <input type="text" id="FLEETO_INVOICE_NO" name="FLEETO_INVOICE_NO" placeholder="e.g. FLT-INV-2026">
+                                </div>
+                                <div class="input-group">
+                                    <label>Date of Sale from FLEETO / FLEETO থেকে বিক্রয়ের তারিখ</label>
+                                    <input type="date" id="FLEETO_SALE_DATE" name="FLEETO_SALE_DATE">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3><i class="fa-solid fa-store"></i> Distributor & Dealer Info / ডিস্ট্রিবিউটর ও ডিলার তথ্য</h3>
+                            <div class="row-grid row-grid-2">
+                                <div class="input-group">
+                                    <label>Distributor Name / ডিস্ট্রিবিউটরের নাম</label>
+                                    <input type="text" id="DISTRIBUTOR_NAME" name="DISTRIBUTOR_NAME" placeholder="Distributor Name">
+                                </div>
+                                <div class="input-group">
+                                    <label>Dealer Name / বিক্রেতার নাম *</label>
+                                    <input type="text" id="DEALER_NAME" name="DEALER_NAME" placeholder="Maa Manasa Enterprise" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>Dealer Phone Number / বিক্রেতার ফোন নম্বর *</label>
+                                    <div class="phone-input">
+                                        <span class="country-code">+91</span>
+                                        <input type="tel" id="DEALER_PHONE" name="DEALER_PHONE" placeholder="9547083800" required>
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label>District / জেলা *</label>
+                                    <input type="text" id="DISTRICT" name="DISTRICT" placeholder="Purba Bardhaman" required>
+                                </div>
+                                <div class="input-group full-span">
+                                    <label>Location / স্থান *</label>
+                                    <input type="text" id="LOCATION" name="LOCATION" placeholder="Rampur, Budbud" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3><i class="fa-solid fa-charging-station"></i> Customer & Vehicle Info / গ্রাহক ও গাড়ির বিবরণ</h3>
+                            <div class="row-grid row-grid-2">
+                                <div class="input-group">
+                                    <label>Date of Sale by Dealer / ডিলার কর্তৃক বিক্রয়ের তারিখ</label>
+                                    <input type="date" id="DEALER_SALE_DATE" name="DEALER_SALE_DATE">
+                                </div>
+                                <div class="input-group">
+                                    <label>Customer Name / গ্রাহকের নাম *</label>
+                                    <input type="text" id="CUSTOMER_NAME" name="CUSTOMER_NAME" placeholder="Customer Name" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>Customer Phone Number / গ্রাহকের ফোন নম্বর *</label>
+                                    <div class="phone-input">
+                                        <span class="country-code">+91</span>
+                                        <input type="tel" id="CUSTOMER_PHONE" name="CUSTOMER_PHONE" placeholder="9876543210" required>
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label>Vehicle Type / গাড়ির ধরন *</label>
+                                    <select id="VEHICLE_TYPE" name="VEHICLE_TYPE" required>
+                                        <option value="" disabled selected>— Select Status —</option>
+                                        <option value="Stock">Stock</option>
+                                        <option value="Sold">Sold</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Vehicle Model / মডেল নির্বাচন করুন *</label>
+                                    <select id="VEHICLE_MODEL" name="VEHICLE_MODEL" required>
+                                        <option value="" disabled selected>— Select Model —</option>
+                                        <option value="Magnum Smart">Magnum Smart</option>
+                                        <option value="Vihaan Smart">Vihaan Smart</option>
+                                        <option value="Aayan Smart">Aayan Smart</option>
+                                        <option value="Udaan Smart">Udaan Smart</option>
+                                        <option value="Mini Lite">Mini Lite</option>
+                                        <option value="Wolf Lite">Wolf Lite</option>
+                                        <option value="Wolf Warrior">Wolf Warrior</option>
+                                        <option value="Zoro">Zoro</option>
+                                        <option value="Magnum">Magnum</option>
+                                        <option value="Vihaan">Vihaan</option>
+                                        <option value="Udaan">Udaan</option>
+                                        <option value="Aayan">Aayan</option>
+                                        <option value="Panther">Panther</option>
+                                        <option value="E-Loader">E-Loader</option>
+                                        <option value="Jaguar">Jaguar</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Chassis No / চেসিস নম্বর *</label>
+                                    <input type="text" id="CHASSIS_NO" name="CHASSIS_NO" placeholder="MD9KN2WL024669550" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>Controller Number / কন্ট্রোলার নম্বর</label>
+                                    <input type="text" id="CONTROLLER_NO" name="CONTROLLER_NO" placeholder="e.g. CTL-60V-1001">
+                                </div>
+                                <div class="input-group">
+                                    <label>Motor Number / মোটর নম্বর</label>
+                                    <input type="text" id="MOTOR_NO" name="MOTOR_NO" placeholder="e.g. MTR-1200W-8890">
+                                </div>
+                                <div class="input-group">
+                                    <label>System Voltage / ভোল্টেজ (V)</label>
+                                    <select id="VOLTAGE" name="VOLTAGE">
+                                        <option value="" disabled selected>— Select Voltage —</option>
+                                        <option value="48V">48V</option>
+                                        <option value="60V">60V</option>
+                                        <option value="72V">72V</option>
+                                    </select>
+                                </div>
+                                <div class="input-group full-span">
+                                    <label>Battery Capacity / ব্যাটারি AH</label>
+                                    <input type="text" id="BATTERY_AH" name="BATTERY_AH" placeholder="e.g. 28Ah / 30Ah / 100Ah">
+                                </div>
+                                <div class="input-group">
+                                    <label>Battery Type / ব্যাটারির ধরন</label>
+                                    <select id="BATTERY_TYPE" name="BATTERY_TYPE">
+                                        <option value="" disabled selected>— Select Battery Type —</option>
+                                        <option value="Lead Acid">Lead Acid</option>
+                                        <option value="Lithium-ion">Lithium-ion</option>
+                                        <option value="LFP (Lithium Phosphate)">LFP (Lithium Phosphate)</option>
+                                    </select>
+                                </div>
+                                <div class="input-group full-span">
+                                    <label>Customer Vehicle Problem / গ্রাহকের গাড়ির সমস্যা *</label>
+                                    <textarea id="CUSTOMER_ISSUE" name="CUSTOMER_ISSUE" rows="2" placeholder="e.g. Motor speed slow / Battery draining fast / Controller error" required></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3><i class="fa-solid fa-wrench"></i> Resolution & Parts Replacement Details / সমাধান ও পার্টস পরিবর্তনের বিবরণ</h3>
+                            <div class="row-grid row-grid-2">
+                                <div class="input-group full-span">
+                                    <label>How Was It Resolved? / কীভাবে সমাধান করা হলো? *</label>
+                                    <textarea id="RESOLUTION_DETAILS" name="RESOLUTION_DETAILS" rows="2" placeholder="e.g. Replaced faulty controller with new one and tested performance." required></textarea>
+                                </div>
+                                <div class="input-group full-span">
+                                    <label>Replaced Component Name / পরিবর্তন করা যন্ত্রাংশের নাম</label>
+                                    <input type="text" id="COMPONENT_NAME" name="COMPONENT_NAME" placeholder="e.g. Controller / Motor / Battery Charger / Display">
+                                </div>
+                                <div class="input-group">
+                                    <label>Old Component Serial/Model No. / পুরানো পার্টস নম্বর</label>
+                                    <input type="text" id="OLD_COMPONENT_NO" name="OLD_COMPONENT_NO" placeholder="Enter Old Serial / ID No.">
+                                </div>
+                                <div class="input-group">
+                                    <label>New Component Serial/Model No. / নতুন পার্টস নম্বর</label>
+                                    <input type="text" id="NEW_COMPONENT_NO" name="NEW_COMPONENT_NO" placeholder="Enter New Serial / ID No.">
+                                </div>
+                                <div class="input-group full-span">
+                                    <label>Close Date / সমস্যা সমাধানের / বন্ধের তারিখ *</label>
+                                    <input type="date" id="CLOSE_DATE" name="CLOSE_DATE" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button type="submit" id="submitBtn" class="btn-action">
+                                <span class="btn-text">➔ SUBMIT APPLICATION</span>
+                            </button>
+                            <button type="button" id="downloadPdfBtn" class="btn-action btn-download">
+                                <i class="fa-solid fa-file-pdf"></i> DOWNLOAD EXCEL PDF RECORD
+                            </button>
+                            <button type="button" id="resetServiceFormBtn" class="btn-action btn-reset-form" onclick="resetServiceForm()">
+                                <i class="fa-solid fa-rotate-left"></i> RESET / CLEAR FORM
+                            </button>
+                            <div id="serviceSuccessMsg" style="display: none;" class="mini-success-msg">
+                                <span>Successfully Submitted!</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: DAILY EXPENSE TRACKER -->
+        <section id="tab-expense" class="tab-content">
+            <div class="box-tracker">
+                <h3 style="text-align: center; margin: 0 0 15px 0; color: #1e293b;">Daily Expense Tracker</h3>
+                <input type="date" id="date" oninput="saveTracker()">
+                <input type="text" id="dlr" placeholder="Dealer Name" oninput="saveTracker()">
+                <input type="text" id="tkt" placeholder="Ticket Number" oninput="saveTracker()">
+                <div id="tracker-list"></div>
+                <button class="btn-add-tracker" onclick="addTrackerRow(); saveTracker();">+ Add New Place</button>
+                <button class="btn-gsh" id="btn-sheet" onclick="sendToGoogleSheet()">Save to Google Sheet</button>
+                <button class="btn-pdf" onclick="toTrackerPDF()">Print / Save PDF</button>
+                <button class="btn-clr" onclick="clrTracker()">Clear / Reset Form</button>
+            </div>
+
+            <div id="pdf-view">
+                <h3 style="text-align: center; margin-bottom: 5px;">Daily Travel & Expense Report</h3>
+                <p style="font-size: 12px; line-height: 1.6; margin-bottom: 10px;">
+                    <b>Date:</b> <span id="p-date"></span><br>
+                    <b>Dealer Name :</b> <span id="p-dealer"></span><br>
+                    <b>Ticket Number :</b> <span id="p-ticket"></span>
+                </p>
+                <table>
+                    <thead>
+                        <tr><th>Route</th><th>By</th><th>Dist</th><th>Fare</th><th>Food</th><th>Food ₹</th><th>Other ₹</th><th>Note</th><th>Total</th></tr>
+                    </thead>
+                    <tbody id="p-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 3: MY MONEY TRACKER -->
+        <section id="tab-money" class="tab-content">
+            <div class="tracker-card">
+                <div class="title">My Money Tracker</div>
+
+                <div class="dashboard">
+                    <div class="dash-box">
+                        <div class="dash-label">Total Balance</div>
+                        <div class="dash-value text-green">₹<span id="totalBalanceDisp">0.00</span></div>
+                    </div>
+                    <div class="dash-box">
+                        <div class="dash-label">Total Expense</div>
+                        <div class="dash-value text-red">₹<span id="totalExpenseDisp">0.00</span></div>
+                    </div>
+                </div>
+
+                <div class="add-cash-container">
+                    <input type="number" id="addInput" placeholder="Add Balance Amount (₹)" step="any">
+                    <button class="btn-add" id="addBtn" onclick="addMoney()"><span class="btn-add-text">ADD</span></button>
+                </div>
+
+                <form id="expenseForm">
+                    <div style="margin-top:10px">
+                        <label style="font-size: 12px; font-weight: bold; color: #475569;">DATE:</label>
+                        <input type="date" name="DATE" id="dateInput" required>
+                    </div>
+                    
+                    <div style="margin-top:12px">
+                        <label style="font-size: 12px; font-weight: bold; color: #475569;">CATEGORY:</label>
+                        <select name="CATEGORY" required>
+                            <option value="Bus">Bus</option>
+                            <option value="Train">Train</option>
+                            <option value="E-Rickshaw">E-Rickshaw</option>
+                            <option value="Rapido">Rapido</option>
+                            <option value="Food">Food</option>
+                            <option value="Water">Water</option>
+                            <option value="Hotel Stay">Hotel Stay</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-top:12px">
+                        <label style="font-size: 12px; font-weight: bold; color: #475569;">AMOUNT (₹):</label>
+                        <input type="number" name="AMOUNT" id="amountInput" required placeholder="0.00" step="any">
+                    </div>
+
+                    <div style="margin-top:12px">
+                        <label style="font-size: 12px; font-weight: bold; color: #475569;">ROUTE / NOTES:</label>
+                        <input type="text" name="NOTES" id="notesInput" placeholder="e.g. HOWRAH TO SEALDAH">
+                    </div>
+
+                    <input type="hidden" name="TOTAL_BALANCE" id="hiddenTotalBal">
+
+                    <button type="submit" id="moneySubmitBtn" class="btn-submit"><span class="btn-money-text">SAVE EXPENSE</span></button>
+                </form>
+
+                <div id="moneySuccessBox">
+                    <p id="moneySuccessText" style="color:#10b981; font-weight:bold;">✅ Successfully Saved!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: DEALER CLAIM RECORD -->
+        <section id="tab-claim" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>DEALER WARRANTY & CLAIM RECORD</h2>
+                </div>
+                <div class="card-body">
+                    <form id="claimForm">
+                        <div class="form-section">
+                            <h3><i class="fa-solid fa-file-contract"></i> General Details / সাধারণ তথ্য</h3>
+                            <div class="row-grid row-grid-3">
+                                <div class="input-group">
+                                    <label>Dealer Name / ডিলারের নাম *</label>
+                                    <input type="text" id="CLAIM_DEALER_NAME" name="CLAIM_DEALER_NAME" placeholder="e.g. Maa Manasa Enterprise" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>Ticket / Complaint No / টিকিট নম্বর *</label>
+                                    <input type="text" id="CLAIM_COMPLAINT_NO" name="CLAIM_COMPLAINT_NO" placeholder="e.g. CMP-1024" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>Challan Number / চালান নম্বর</label>
+                                    <input type="text" id="CLAIM_CHALLAN_NO" name="CLAIM_CHALLAN_NO" placeholder="e.g. CH-2026-098">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3><i class="fa-solid fa-truck-ramp-box"></i> Item Taken Details / নিয়ে যাওয়া মালামালের বিবরণ</h3>
+                            <div class="row-grid row-grid-3">
+                                <div class="input-group">
+                                    <label>Item Name / মালের নাম *</label>
+                                    <input type="text" id="TAKEN_ITEM_NAME" name="TAKEN_ITEM_NAME" placeholder="e.g. Controller 60V" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>Serial or Model No / পার্টস নম্বর *</label>
+                                    <input type="text" id="TAKEN_SERIAL_NO" name="TAKEN_SERIAL_NO" placeholder="e.g. SN-88390-X" required>
+                                </div>
+                                <div class="input-group">
+                                    <label>Date Taken / নিয়ে যাওয়ার তারিখ *</label>
+                                    <input type="date" id="TAKEN_DATE" name="TAKEN_DATE" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3><i class="fa-solid fa-rotate-left"></i> Returned / Replaced Item Details / ফেরত দেওয়া / পরিবর্তন মালামালের বিবরণ</h3>
+                            <div class="row-grid row-grid-3">
+                                <div class="input-group">
+                                    <label>Returned Item Name / ফেরত দেওয়া মালের নাম</label>
+                                    <input type="text" id="RETURNED_ITEM_NAME" name="RETURNED_ITEM_NAME" placeholder="e.g. Controller 60V (New)">
+                                </div>
+                                <div class="input-group">
+                                    <label>Returned Serial No / ফেরত দেওয়া পার্টস নম্বর</label>
+                                    <input type="text" id="RETURNED_SERIAL_NO" name="RETURNED_SERIAL_NO" placeholder="e.g. SN-99401-Y">
+                                </div>
+                                <div class="input-group">
+                                    <label>Date Returned / ফেরত দেওয়ার তারিখ</label>
+                                    <input type="date" id="RETURNED_DATE" name="RETURNED_DATE">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-section">
+                            <h3><i class="fa-solid fa-user-check"></i> Handover & Notes / জমা ও অন্যান্য তথ্য</h3>
+                            <div class="row-grid row-grid-2">
+                                <div class="input-group full-span">
+                                    <label>Submitted to Person Name / কার কাছে জমা দেওয়া হয়েছে *</label>
+                                    <input type="text" id="CLAIM_SUBMITTED_TO" name="CLAIM_SUBMITTED_TO" placeholder="e.g. Rahul Sharma (Store Manager)" required>
+                                </div>
+                                <div class="input-group full-span">
+                                    <label>Notes & Details / নোট ও অন্যান্য তথ্য</label>
+                                    <textarea id="CLAIM_NOTES" name="CLAIM_NOTES" rows="3" placeholder="যেকোনো বিস্তারিত নোট লিখুন (যেমন: পার্টসের অবস্থা বা ওয়ারেন্টি বিষয়াদি)"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button type="submit" id="submitClaimBtn" class="btn-action">
+                                <span class="btn-claim-text">➔ SAVE TO GOOGLE SHEET</span>
+                            </button>
+                            <button type="button" id="downloadClaimPdfBtn" class="btn-action btn-download">
+                                <i class="fa-solid fa-file-pdf"></i> DOWNLOAD CLAIM PDF RECEIPT
+                            </button>
+                            <div id="claimSuccessMsg" style="display: none;" class="mini-success-msg">
+                                <span>Claim Record Successfully Saved!</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: TRAVEL EXPENSE SHEET -->
+        <section id="tab-conveyance" class="tab-content">
+            <div class="page-original-style">
+                <div class="title">TRAVEL & CONVEYANCE EXPENSE SHEET</div>
+                <div class="company">FLEETWORTH AUTOMOTIVE PVT LTD</div>
+
+                <!-- ১. প্রোফাইল টেবিল (বর্ডারসহ) -->
+                <table class="info-table">
+                    <tr>
+                        <td><b>Name :-</b> <input type="text" class="conv-input" id="c_name" autocomplete="off"></td>
+                        <td><b>Mobile No :-</b> <input type="tel" class="conv-input" id="c_mobile" autocomplete="off"></td>
+                        <td><b>Base Location :-</b> <input type="text" class="conv-input" id="c_location" autocomplete="off"></td>
+                    </tr>
+                    <tr>
+                        <td><b>Designation :-</b> <input type="text" id="c_desig" value="Service Technician" readonly style="border:none; font-weight:bold;"></td>
+                        <td><b>Employee Code :-</b> <input type="text" class="conv-input" id="c_empcode" autocomplete="off"></td>
+                        <td><b>Claim Period :-</b> <input type="text" class="conv-input" id="c_claimperiod" autocomplete="off"></td>
+                    </tr>
+                </table>
+
+                <!-- ২. খরচের মূল টেবিল (১০টি রো) -->
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 12%;">DATE</th>
+                            <th style="width: 8%;">TICKET NO</th>
+                            <th style="width: 22%;">PARTICULARS OF EXPENSE</th>
+                            <th style="width: 10%;">Kilometer Travelling</th>
+                            <th style="width: 8%;">Food & Beverages</th>
+                            <th style="width: 8%;">Hotel Stay</th>
+                            <th style="width: 10%;">Local Conveyance</th>
+                            <th style="width: 8%;">Misc Expense</th>
+                            <th style="width: 10%;">TOTAL</th>
+                            <th style="width: 14%;">Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tb">
+                        <script>
+                            for(let i=1; i<=10; i++) {
+                                document.write(`
+                                    <tr class="row">
+                                        <td><input type="date" class="conv-input" autocomplete="off"></td>
+                                        <td><input type="text" class="conv-input" autocomplete="off"></td>
+                                        <td><input type="text" class="conv-input" autocomplete="off"></td>
+                                        <td><input type="number" class="km conv-input" autocomplete="off"></td>
+                                        <td><input type="number" class="calc food conv-input" autocomplete="off"></td>
+                                        <td><input type="number" class="calc hotel conv-input" autocomplete="off"></td>
+                                        <td><input type="number" class="calc local conv-input" autocomplete="off"></td>
+                                        <td><input type="number" class="calc misc conv-input" autocomplete="off"></td>
+                                        <td class="r-total" style="font-weight:bold; text-align:right; padding-right:5px;"></td>
+                                        <td><input type="text" class="conv-input" autocomplete="off"></td>
+                                    </tr>
+                                `);
+                            }
+                        </script>
+                        <!-- সর্বমোট লাইন -->
+                        <tr style="background:#ffffff; font-weight:bold;">
+                            <td colspan="3" style="text-align:right; padding-right:10px;">Total:</td>
+                            <td id="tKm"></td>
+                            <td id="tFood"></td>
+                            <td id="tHotel"></td>
+                            <td id="tLocal"></td>
+                            <td id="tMisc"></td>
+                            <td id="tGrand" style="text-align:right; padding-right:5px;"></td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- ৩. নিচের সিগনেচার টেবিল -->
+                <table class="bottom-table">
+                    <tr>
+                        <td>
+                            <b>Purpose of Visit :-</b> <input type="text" class="conv-input" id="c_purpose" autocomplete="off"><br><br>
+                            <b>Emp Sign :-</b> <input type="text" class="conv-input" id="c_sign" autocomplete="off"><br><br>
+                            <b>Date :-</b> 
+                        </td>
+                        <td>
+                            <b>Reporting Authority Approval :</b><br><br><br>
+                            <b>Date :-</b> 
+                        </td>
+                        <td>
+                            <b>Expense Re-imbursed (In Words) :</b><br>
+                            <input type="text" class="conv-input" id="words"><br><br>
+                            <b>Final Approved By :</b> 
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="btn-zone">
+                    <button type="button" class="btn" onclick="downloadConveyancePDF()">
+                        <i class="fa-solid fa-file-pdf"></i> Download A4 Landscape PDF
+                    </button>
+                    <button type="button" class="btn btn-print" onclick="window.print()">
+                        <i class="fa-solid fa-print"></i> Print / Save as PDF
+                    </button>
+                    <button type="button" class="btn btn-reset" onclick="clrConveyance()">
+                        <i class="fa-solid fa-rotate-left"></i> Reset / Clear Form
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- JS SCRIPT SECTION -->
+    <script>
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+        function switchTab(tabId, titleText) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            if (titleText) document.getElementById('pageTitle').innerText = titleText;
+            if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
+        }
+
+        // SERVICE FORM (CORS FIXED WITH mode: 'no-cors')
+        const serviceScriptURL = 'https://script.google.com/macros/s/AKfycbwF7UZ4Lj2bdzoVL9m8nsHHWS2xoZqgYnCGBQ2Ro2LtgIjYEOTMQz1v29rOedIpbVWrNA/exec'; 
+        const serviceForm = document.getElementById('serviceForm');
+        const serviceSuccessMsg = document.getElementById('serviceSuccessMsg');
+        const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+
+        serviceForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.querySelector('.btn-text').innerText = "Processing...";
+            serviceSuccessMsg.style.display = "none";
+
+            fetch(serviceScriptURL, { 
+                method: 'POST', 
+                mode: 'no-cors', 
+                body: new FormData(serviceForm) 
+            })
+            .then(response => {
+                serviceSuccessMsg.style.display = "inline-flex";
+                submitBtn.disabled = false;
+                submitBtn.querySelector('.btn-text').innerText = "➔ SUBMIT APPLICATION";
+                setTimeout(() => { serviceSuccessMsg.style.display = "none"; }, 5000);
+            })
+            .catch(error => {
+                alert('Error submitting service form!');
+                submitBtn.disabled = false;
+                submitBtn.querySelector('.btn-text').innerText = "➔ SUBMIT APPLICATION";
+            });
+        });
+
+        // SERVICE FORM RESET FUNCTION
+        function resetServiceForm() {
+            if(confirm("Are you sure you want to clear/reset the Service Form?")) {
+                serviceForm.reset();
+                serviceSuccessMsg.style.display = "none";
+            }
+        }
+
+        function getVal(id) {
+            const element = document.getElementById(id);
+            return element && element.value.trim() !== "" ? element.value.trim() : "N/A";
+        }
+
+        downloadPdfBtn.addEventListener('click', () => {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            doc.setFillColor(15, 23, 42); doc.rect(0, 0, 210, 25, 'F'); doc.setTextColor(255, 255, 255);
+            doc.setFontSize(16); doc.setFont("helvetica", "bold"); doc.text("SMART SOLUTIONS TECHNOLOGY", 105, 12, { align: "center" });
+            doc.setFontSize(9); doc.setFont("helvetica", "normal"); doc.text("SERVICE & SUPPORT RECORD SHEET", 105, 18, { align: "center" });
+
+            const tableRows = [
+                [{ content: "1. COMPLAINT & SALE DETAILS", colSpan: 2, styles: { fillColor: [241, 245, 249], fontStyle: 'bold', textColor: [15, 23, 42] } }],
+                ["Complain No / Complaint ID", getVal('COMPLAINT_NUMBER')], ["Date of Complain", getVal('COMPLAINT_DATE')],
+                ["FLEETO Invoice Number", getVal('FLEETO_INVOICE_NO')], ["Date of Sale from FLEETO", getVal('FLEETO_SALE_DATE')],
+                [{ content: "2. DISTRIBUTOR & DEALER INFO", colSpan: 2, styles: { fillColor: [241, 245, 249], fontStyle: 'bold', textColor: [15, 23, 42] } }],
+                ["Distributor Name", getVal('DISTRIBUTOR_NAME')], ["Dealer Name", getVal('DEALER_NAME')],
+                ["Dealer Phone Number", getVal('DEALER_PHONE') !== "N/A" ? "+91 " + getVal('DEALER_PHONE') : "N/A"],
+                ["District & Location", getVal('LOCATION') + (getVal('DISTRICT') !== "N/A" ? ", " + getVal('DISTRICT') : "")],
+                [{ content: "3. CUSTOMER & VEHICLE INFO", colSpan: 2, styles: { fillColor: [241, 245, 249], fontStyle: 'bold', textColor: [15, 23, 42] } }],
+                ["Date of Sale by Dealer", getVal('DEALER_SALE_DATE')], ["Customer Name", getVal('CUSTOMER_NAME')],
+                ["Customer Phone Number", getVal('CUSTOMER_PHONE') !== "N/A" ? "+91 " + getVal('CUSTOMER_PHONE') : "N/A"],
+                ["Vehicle Type & Model", getVal('VEHICLE_TYPE') + " - " + getVal('VEHICLE_MODEL')],
+                ["Chassis No", getVal('CHASSIS_NO')], ["Controller Number", getVal('CONTROLLER_NO')], ["Motor Number", getVal('MOTOR_NO')],
+                ["Voltage / Battery Type / Ah", getVal('VOLTAGE') + " | " + getVal('BATTERY_TYPE') + " | " + getVal('BATTERY_AH')],
+                ["Customer Vehicle Problem", getVal('CUSTOMER_ISSUE')],
+                [{ content: "4. RESOLUTION & PARTS REPLACEMENT DETAILS", colSpan: 2, styles: { fillColor: [241, 245, 249], fontStyle: 'bold', textColor: [15, 23, 42] } }],
+                ["Resolution Details", getVal('RESOLUTION_DETAILS')], ["Replaced Component Name", getVal('COMPONENT_NAME')],
+                ["Old Component Serial No.", getVal('OLD_COMPONENT_NO')], ["New Component Serial No.", getVal('NEW_COMPONENT_NO')],
+                ["Close Date", getVal('CLOSE_DATE')]
+            ];
+
+            doc.autoTable({ startY: 30, head: [["FIELD / DESCRIPTION", "RECORDED VALUE"]], body: tableRows, theme: 'grid', headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 10 }, bodyStyles: { fontSize: 9, textColor: [15, 23, 42] }, columnStyles: { 0: { cellWidth: 70, fontStyle: 'bold' }, 1: { cellWidth: 120 } }, margin: { top: 30, left: 10, right: 10 } });
+            const compNo = getVal('COMPLAINT_NUMBER') !== "N/A" ? getVal('COMPLAINT_NUMBER') : "Record";
+            doc.save(`Service_Record_${compNo}.pdf`);
+        });
+
+        // DAILY EXPENSE TRACKER PDF EXPORTER PERFECT A4
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyiKdzlJj1FeclLDoS3i2fNmxmbzHkWljm1bacbQ2bXGlxp-gBom21mNdd0wmQZ1_Us/exec"; 
+        
+        function trackerRowHTML(isFirst) {
+            return `${isFirst ? '' : '<button class="btn-del" onclick="this.parentNode.remove(); saveTracker();">X</button><br style="clear:both;">'}
+                <div class="tracker-title">✈️ Traveling</div>
+                <input type="text" class="from" placeholder="From" oninput="saveTracker()"><input type="text" class="to" placeholder="To" oninput="saveTracker()">
+                <select class="by" onchange="saveTracker()"><option>Bus</option><option>Train</option><option>E Rickshaw</option><option>Rapido</option><option>Sea-route</option></select>
+                <input type="number" class="km" placeholder="Distance (KM)" oninput="saveTracker()"><input type="number" class="t_cost" placeholder="Travel Cost (₹)" oninput="saveTracker()">
+                <div class="tracker-title">🍔 Food & Others</div>
+                <select class="food" onchange="saveTracker()"><option value="">-- Food --</option><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Tea & Snacks</option><option>Water</option></select>
+                <input type="number" class="f_cost" placeholder="Food Cost (₹)" oninput="saveTracker()">
+                <input type="number" class="o_cost" placeholder="Other Cost (₹)" oninput="saveTracker()"><input type="text" class="o_note" placeholder="Note (Hotel, Parking etc.)" oninput="saveTracker()">`;
+        }
+
+        function addTrackerRow() {
+            var div = document.createElement('div'); div.className = 'tracker-row'; div.innerHTML = trackerRowHTML(false);
+            document.getElementById('tracker-list').appendChild(div);
+        }
+
+        function getTrackerData() {
+            var data = { date: document.getElementById('date').value, dlr: document.getElementById('dlr').value, tkt: document.getElementById('tkt').value, rows: [] };
+            var s = (cl) => document.getElementsByClassName(cl);
+            for (var i = 0; i < s('from').length; i++) {
+                data.rows.push({ from: s('from')[i].value, to: s('to')[i].value, by: s('by')[i].value, km: s('km')[i].value, t_cost: s('t_cost')[i].value, food: s('food')[i].value, f_cost: s('f_cost')[i].value, o_cost: s('o_cost')[i].value, o_note: s('o_note')[i].value });
+            }
+            return data;
+        }
+
+        function saveTracker() { localStorage.setItem('expData', JSON.stringify(getTrackerData())); }
+
+        function loadTracker() {
+            var saved = localStorage.getItem('expData'), list = document.getElementById('tracker-list'); list.innerHTML = '';
+            if (saved) {
+                var data = JSON.parse(saved); document.getElementById('date').value = data.date; document.getElementById('dlr').value = data.dlr; document.getElementById('tkt').value = data.tkt;
+                data.rows.forEach((r, idx) => {
+                    var div = document.createElement('div'); div.className = 'tracker-row'; div.innerHTML = trackerRowHTML(idx === 0); list.appendChild(div);
+                    var f = (cl, val) => div.querySelector('.'+cl).value = val || '';
+                    f('from', r.from); f('to', r.to); f('by', r.by); f('km', r.km); f('t_cost', r.t_cost); f('food', r.food); f('f_cost', r.f_cost); f('o_cost', r.o_cost); f('o_note', r.o_note);
+                });
+            } else {
+                document.getElementById('date').valueAsDate = new Date();
+                var div = document.createElement('div'); div.className = 'tracker-row'; div.innerHTML = trackerRowHTML(true); list.appendChild(div);
+            }
+        }
+
+        function clrTracker() { if (confirm("Reset form?")) { localStorage.removeItem('expData'); document.getElementById('dlr').value = ''; document.getElementById('tkt').value = ''; loadTracker(); } }
+
+        function toTrackerPDF() {
+            const d = getTrackerData();
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+            doc.setFillColor(30, 60, 114); doc.rect(0, 0, 210, 22, 'F');
+            doc.setTextColor(255, 255, 255); doc.setFontSize(14); doc.setFont("helvetica", "bold");
+            doc.text("FLEETWORTH AUTOMOTIVE PVT LTD", 105, 11, { align: "center" });
+            doc.setFontSize(8.5); doc.setFont("helvetica", "normal");
+            doc.text("DAILY TRAVEL & EXPENSE REPORT", 105, 17, { align: "center" });
+
+            doc.setFillColor(248, 250, 252); doc.setDrawColor(226, 232, 240);
+            doc.roundedRect(10, 26, 190, 14, 2, 2, 'FD');
+            doc.setTextColor(30, 41, 59); doc.setFontSize(8.5); doc.setFont("helvetica", "bold");
+            
+            const reportDate = d.date ? d.date.split('-').reverse().join('/') : 'N/A';
+            doc.text(`Date: ${reportDate}`, 15, 34);
+            doc.text(`Dealer Name: ${d.dlr || 'N/A'}`, 70, 34);
+            doc.text(`Ticket Number: ${d.tkt || 'N/A'}`, 145, 34);
+
+            const tableRows = [];
+            let totalKm = 0, totalFare = 0, totalFood = 0, totalOther = 0, grandTotal = 0;
+
+            d.rows.forEach(r => {
+                const km = parseFloat(r.km) || 0, fare = parseFloat(r.t_cost) || 0, foodCost = parseFloat(r.f_cost) || 0, otherCost = parseFloat(r.o_cost) || 0;
+                const rowTotal = fare + foodCost + otherCost;
+                totalKm += km; totalFare += fare; totalFood += foodCost; totalOther += otherCost; grandTotal += rowTotal;
+
+                const routeText = `${r.from || ''} to ${r.to || ''}`.trim() !== "to" ? `${r.from || ''} to ${r.to || ''}` : '-';
+                tableRows.push([routeText, r.by || '-', km > 0 ? `${km} KM` : '0 KM', `INR ${fare.toFixed(2)}`, r.food || '-', `INR ${foodCost.toFixed(2)}`, `INR ${otherCost.toFixed(2)}`, `INR ${rowTotal.toFixed(2)}`]);
+            });
+
+            tableRows.push([
+                { content: "Summary Total:", colSpan: 2, styles: { halign: 'right', fontStyle: 'bold', fillColor: [226, 232, 240] } },
+                { content: `${totalKm.toFixed(1)} KM`, styles: { fontStyle: 'bold', fillColor: [226, 232, 240] } },
+                { content: `INR ${totalFare.toFixed(2)}`, styles: { fontStyle: 'bold', fillColor: [226, 232, 240] } },
+                { content: "-", styles: { halign: 'center', fontStyle: 'bold', fillColor: [226, 232, 240] } },
+                { content: `INR ${totalFood.toFixed(2)}`, styles: { fontStyle: 'bold', fillColor: [226, 232, 240] } },
+                { content: `INR ${totalOther.toFixed(2)}`, styles: { fontStyle: 'bold', fillColor: [226, 232, 240] } },
+                { content: `INR ${grandTotal.toFixed(2)}`, styles: { fontStyle: 'bold', textColor: [220, 38, 38], fillColor: [226, 232, 240] } }
+            ]);
+
+            doc.autoTable({
+                startY: 44,
+                head: [["ROUTE", "BY", "DIST", "FARE", "FOOD ITEM", "FOOD", "OTHER", "TOTAL"]],
+                body: tableRows,
+                theme: 'grid',
+                headStyles: { fillColor: [30, 60, 114], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8, halign: 'center' },
+                bodyStyles: { fontSize: 8, textColor: [30, 41, 59], halign: 'center', cellPadding: 2 },
+                columnStyles: { 
+                    0: { cellWidth: 44, halign: 'left' }, 
+                    1: { cellWidth: 18 }, 
+                    2: { cellWidth: 18 }, 
+                    3: { cellWidth: 22 }, 
+                    4: { cellWidth: 25 }, 
+                    5: { cellWidth: 22 }, 
+                    6: { cellWidth: 19 }, 
+                    7: { cellWidth: 22, fontStyle: 'bold' } 
+                },
+                margin: { left: 10, right: 10 }
+            });
+
+            const finalY = doc.lastAutoTable.finalY + 20;
+            doc.setDrawColor(100, 116, 139);
+            doc.line(20, finalY, 75, finalY);
+            doc.line(135, finalY, 190, finalY);
+            doc.setFontSize(8); doc.setFont("helvetica", "normal"); doc.setTextColor(71, 85, 105);
+            doc.text("Employee Signature", 47.5, finalY + 4, { align: "center" });
+            doc.text("Authorized Manager Approval", 162.5, finalY + 4, { align: "center" });
+
+            doc.save(`Daily_Expense_Report_${d.tkt || 'Record'}.pdf`);
+        }
+
+        function sendToGoogleSheet() {
+            const btn = document.getElementById("btn-sheet");
+            const formData = getTrackerData();
+            if (!formData.date) { alert("Please select a date."); return; }
+            btn.disabled = true; btn.innerText = "Saving data...";
+
+            fetch(GOOGLE_SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(formData) })
+            .then(() => { alert("Saved to Google Sheet!"); btn.disabled = false; btn.innerText = "Save to Google Sheet"; })
+            .catch(err => { alert("Error saving data."); btn.disabled = false; btn.innerText = "Save to Google Sheet"; });
+        }
+
+        // MONEY TRACKER LOGIC (WITH SPINNER ANIMATION & CORS FIX)
+        const moneyScriptURL = 'https://script.google.com/macros/s/AKfycbxhUHRXIgbBJwALXHMVm8MQ98TdzMhgHBtXJEjLYXQERyN_-WAPzBnHGVtEKO6WM9k5PA/exec';
+        let currentBalance = 0, totalExpense = 0;
+        document.getElementById('dateInput').valueAsDate = new Date();
+
+        function loadMoneyData() {
+            fetch(moneyScriptURL).then(res => res.json()).then(data => {
+                currentBalance = parseFloat(data.lastBalance) || 0;
+                totalExpense = parseFloat(data.totalExpense) || 0;
+                updateMoneyUI();
+            }).catch(err => { currentBalance = 0; totalExpense = 0; updateMoneyUI(); });
+        }
+
+        function updateMoneyUI() {
+            document.getElementById('totalBalanceDisp').textContent = currentBalance.toFixed(2);
+            document.getElementById('totalExpenseDisp').textContent = totalExpense.toFixed(2);
+            document.getElementById('hiddenTotalBal').value = currentBalance.toFixed(2);
+        }
+
+        function addMoney() {
+            const val = parseFloat(document.getElementById('addInput').value);
+            if (val > 0) {
+                const addBtn = document.getElementById('addBtn'); 
+                addBtn.disabled = true;
+                const origText = addBtn.querySelector('.btn-add-text').innerHTML;
+                addBtn.querySelector('.btn-add-text').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ADDING...';
+
+                const newBalance = currentBalance + val;
+                const formData = new FormData();
+                formData.append('DATE', new Date().toISOString().split('T')[0]);
+                formData.append('CATEGORY', 'Cash Inflow'); 
+                formData.append('AMOUNT', val.toFixed(2));
+                formData.append('NOTES', 'Added Cash'); 
+                formData.append('TOTAL_BALANCE', newBalance.toFixed(2));
+
+                fetch(moneyScriptURL, { method: 'POST', mode: 'no-cors', body: formData })
+                .then(response => {
+                    currentBalance = newBalance; updateMoneyUI();
+                    document.getElementById('addInput').value = '';
+                    document.getElementById('moneySuccessBox').style.display = 'block';
+                    addBtn.disabled = false;
+                    addBtn.querySelector('.btn-add-text').innerHTML = origText;
+                    setTimeout(() => { document.getElementById('moneySuccessBox').style.display = 'none'; }, 3000);
+                })
+                .catch(() => {
+                    alert("Error adding balance!");
+                    addBtn.disabled = false;
+                    addBtn.querySelector('.btn-add-text').innerHTML = origText;
+                });
+            } else {
+                alert("Please enter a valid amount!");
+            }
+        }
+
+        document.getElementById('expenseForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('amountInput').value);
+            if (amount > currentBalance) { alert("Insufficient Balance!"); return; }
+            
+            const moneySubmitBtn = document.getElementById('moneySubmitBtn'); 
+            moneySubmitBtn.disabled = true;
+            const origText = moneySubmitBtn.querySelector('.btn-money-text').innerHTML;
+            moneySubmitBtn.querySelector('.btn-money-text').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> SAVING EXPENSE...';
+
+            currentBalance -= amount; totalExpense += amount; updateMoneyUI();
+
+            fetch(moneyScriptURL, { method: 'POST', mode: 'no-cors', body: new FormData(e.target) })
+            .then(response => {
+                document.getElementById('moneySuccessBox').style.display = 'block';
+                e.target.reset(); document.getElementById('dateInput').valueAsDate = new Date();
+                moneySubmitBtn.disabled = false;
+                moneySubmitBtn.querySelector('.btn-money-text').innerHTML = origText;
+                setTimeout(() => { document.getElementById('moneySuccessBox').style.display = 'none'; }, 3000);
+            })
+            .catch(() => {
+                alert("Error saving expense!");
+                moneySubmitBtn.disabled = false;
+                moneySubmitBtn.querySelector('.btn-money-text').innerHTML = origText;
+            });
+        });
+
+        // DEALER CLAIM RECORD LOGIC (WITH SPINNER ANIMATION & CORS FIX)
+        const claimScriptURL = 'https://script.google.com/macros/s/AKfycbwo7rSUi9CHpVkvi5zYgr1Rb6H8EWRhyRENyvv_JghX-mu9rg2TGDH-lPU6Q-Zwy1t8/exec'; 
+        const claimForm = document.getElementById('claimForm');
+        
+        claimForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const submitClaimBtn = document.getElementById('submitClaimBtn'); 
+            submitClaimBtn.disabled = true;
+            const btnClaimText = submitClaimBtn.querySelector('.btn-claim-text');
+            const origText = btnClaimText.innerHTML;
+            btnClaimText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> SAVING TO GOOGLE SHEET...';
+
+            fetch(claimScriptURL, { method: 'POST', mode: 'no-cors', body: new FormData(claimForm) })
+            .then(response => {
+                document.getElementById('claimSuccessMsg').style.display = "inline-flex";
+                submitClaimBtn.disabled = false; 
+                btnClaimText.innerHTML = origText;
+                claimForm.reset();
+                setTimeout(() => { document.getElementById('claimSuccessMsg').style.display = "none"; }, 5000);
+            })
+            .catch(() => {
+                alert("Error saving claim record!");
+                submitClaimBtn.disabled = false;
+                btnClaimText.innerHTML = origText;
+            });
+        });
+
+        document.getElementById('downloadClaimPdfBtn').addEventListener('click', () => {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            doc.setFillColor(15, 23, 42); doc.rect(0, 0, 210, 25, 'F'); doc.setTextColor(255, 255, 255);
+            doc.setFontSize(16); doc.setFont("helvetica", "bold"); doc.text("FLEETWORTH AUTOMOTIVE PVT LTD", 105, 12, { align: "center" });
+            doc.setFontSize(9); doc.setFont("helvetica", "normal"); doc.text("DEALER WARRANTY CLAIM & RETURN RECEIPT", 105, 18, { align: "center" });
+
+            const claimRows = [
+                [{ content: "GENERAL & DEALER DETAILS", colSpan: 2, styles: { fillColor: [241, 245, 249], fontStyle: 'bold', textColor: [15, 23, 42] } }],
+                ["Dealer Name", getVal('CLAIM_DEALER_NAME')], ["Ticket / Complaint Number", getVal('CLAIM_COMPLAINT_NO')], ["Challan Number", getVal('CLAIM_CHALLAN_NO')],
+                [{ content: "TAKEN ITEM DETAILS", colSpan: 2, styles: { fillColor: [241, 245, 249], fontStyle: 'bold', textColor: [15, 23, 42] } }],
+                ["Item Name Taken", getVal('TAKEN_ITEM_NAME')], ["Item Serial No. Taken", getVal('TAKEN_SERIAL_NO')], ["Date Taken", getVal('TAKEN_DATE')],
+                [{ content: "RETURNED / REPLACED ITEM DETAILS", colSpan: 2, styles: { fillColor: [241, 245, 249], fontStyle: 'bold', textColor: [15, 23, 42] } }],
+                ["Item Name Returned", getVal('RETURNED_ITEM_NAME')], ["Item Serial No. Returned", getVal('RETURNED_SERIAL_NO')], ["Date Returned", getVal('RETURNED_DATE')],
+                [{ content: "HANDOVER & REMARKS", colSpan: 2, styles: { fillColor: [241, 245, 249], fontStyle: 'bold', textColor: [15, 23, 42] } }],
+                ["Submitted To (Person Name)", getVal('CLAIM_SUBMITTED_TO')], ["Notes & Remarks", getVal('CLAIM_NOTES')]
+            ];
+
+            doc.autoTable({ startY: 30, head: [["FIELD / DESCRIPTION", "DETAILS"]], body: claimRows, theme: 'grid', headStyles: { fillColor: [15, 23, 42], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 10 }, bodyStyles: { fontSize: 9, textColor: [15, 23, 42] }, columnStyles: { 0: { cellWidth: 70, fontStyle: 'bold' }, 1: { cellWidth: 120 } }, margin: { top: 30, left: 10, right: 10 } });
+            doc.save(`Claim_Receipt_${getVal('CLAIM_COMPLAINT_NO')}.pdf`);
+        });
+
+        // ---------------------------------------------------------------------
+        // TRAVEL & CONVEYANCE EXPENSE SHEET: PERSISTENCE & PERFECT B&W PDF
+        // ---------------------------------------------------------------------
+        function saveConveyance() {
+            const inputs = document.querySelectorAll('#tab-conveyance .conv-input');
+            const data = {};
+            inputs.forEach((input, index) => {
+                data['input_' + index] = input.value;
+            });
+            localStorage.setItem('conveyanceSheetData', JSON.stringify(data));
+        }
+
+        function loadConveyance() {
+            const saved = localStorage.getItem('conveyanceSheetData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                const inputs = document.querySelectorAll('#tab-conveyance .conv-input');
+                inputs.forEach((input, index) => {
+                    if (data['input_' + index] !== undefined) {
+                        input.value = data['input_' + index];
+                    }
+                });
+                calculateTravelTotals();
+            }
+        }
+
+        function clrConveyance() {
+            if (confirm("Reset / Clear Travel & Conveyance Expense Sheet?")) {
+                localStorage.removeItem('conveyanceSheetData');
+                const inputs = document.querySelectorAll('#tab-conveyance .conv-input');
+                inputs.forEach(input => {
+                    if(input.id !== 'c_desig') input.value = '';
+                });
+                calculateTravelTotals();
+            }
+        }
+
+        // TRAVEL TABLE CALCULATIONS
+        function calculateTravelTotals() {
+            let rows = document.querySelectorAll('.row'), tKm=0, tFood=0, tHotel=0, tLocal=0, tMisc=0, tGrand=0;
+            let hKm=0, hFood=0, hHotel=0, hLocal=0, hMisc=0, hG=0;
+
+            rows.forEach(r => {
+                let km = r.querySelector('.km').value;
+                let f = r.querySelector('.food').value;
+                let h = r.querySelector('.hotel').value;
+                let l = r.querySelector('.local').value;
+                let m = r.querySelector('.misc').value;
+                
+                if(km!==''){ tKm+=parseFloat(km); hKm=1; }
+                if(f!==''){ tFood+=parseFloat(f); hFood=1; }
+                if(h!==''){ tHotel+=parseFloat(h); hHotel=1; }
+                if(l!==''){ tLocal+=parseFloat(l); hLocal=1; }
+                if(m!==''){ tMisc+=parseFloat(m); hMisc=1; }
+                
+                let tot = (parseFloat(f)||0)+(parseFloat(h)||0)+(parseFloat(l)||0)+(parseFloat(m)||0);
+                if(f!==''||h!==''||l!==''||m!==''){ 
+                    r.querySelector('.r-total').innerText = tot.toFixed(2); 
+                    tGrand+=tot; 
+                    hG=1; 
+                } else { 
+                    r.querySelector('.r-total').innerText = ''; 
+                }
+            });
+
+            document.getElementById('tKm').innerText = hKm ? tKm : '';
+            document.getElementById('tFood').innerText = hFood ? tFood.toFixed(2) : '';
+            document.getElementById('tHotel').innerText = hHotel ? tHotel.toFixed(2) : '';
+            document.getElementById('tLocal').innerText = hLocal ? tLocal.toFixed(2) : '';
+            document.getElementById('tMisc').innerText = hMisc ? tMisc.toFixed(2) : '';
+            document.getElementById('tGrand').innerText = hG ? tGrand.toFixed(2) : '';
+        }
+
+        document.getElementById('tab-conveyance').addEventListener('input', function(e) {
+            if(e.target.classList.contains('conv-input')) {
+                calculateTravelTotals();
+                saveConveyance();
+            }
+        });
+
+        // PERFECT PURE BLACK & WHITE A4 LANDSCAPE PDF EXPORTER (EXACT ALIGNMENT FIX)
+        function downloadConveyancePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+            const startX = 8;
+            const totalWidth = 281;
+
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(14); 
+            doc.setFont("helvetica", "bold");
+            doc.text("TRAVEL & CONVEYANCE EXPENSE SHEET", 148.5, 12, { align: "center" });
+            doc.setFontSize(10); 
+            doc.text("FLEETWORTH AUTOMOTIVE PVT LTD", 148.5, 18, { align: "center" });
+
+            const infoColW = totalWidth / 3;
+            doc.autoTable({
+                startY: 22,
+                body: [
+                    [
+                        `Name :- ${document.getElementById('c_name').value || ''}`, 
+                        `Mobile No :- ${document.getElementById('c_mobile').value || ''}`, 
+                        `Base Location :- ${document.getElementById('c_location').value || ''}`
+                    ],
+                    [
+                        `Designation :- ${document.getElementById('c_desig').value || 'Service Technician'}`, 
+                        `Employee Code :- ${document.getElementById('c_empcode').value || ''}`, 
+                        `Claim Period :- ${document.getElementById('c_claimperiod').value || ''}`
+                    ]
+                ],
+                theme: 'grid', 
+                styles: { fontSize: 8.5, textColor: [0, 0, 0], fontStyle: 'bold', cellPadding: 2, lineColor: [80, 80, 80], lineWidth: 0.2 }, 
+                columnStyles: {
+                    0: { cellWidth: infoColW },
+                    1: { cellWidth: infoColW },
+                    2: { cellWidth: infoColW }
+                },
+                margin: { left: startX, right: startX }
+            });
+
+            const rows = document.querySelectorAll('.page-original-style .row');
+            const tableBody = [];
+            rows.forEach(r => {
+                const inputs = r.querySelectorAll('input');
+                tableBody.push([
+                    inputs[0].value || '', 
+                    inputs[1].value || '', 
+                    inputs[2].value || '', 
+                    inputs[3].value || '', 
+                    inputs[4].value || '', 
+                    inputs[5].value || '', 
+                    inputs[6].value || '', 
+                    inputs[7].value || '', 
+                    r.querySelector('.r-total').innerText || '', 
+                    inputs[8].value || ''
+                ]);
+            });
+
+            tableBody.push([
+                { content: 'Total:', colSpan: 3, styles: { halign: 'right', fontStyle: 'bold' } },
+                { content: document.getElementById('tKm').innerText, styles: { fontStyle: 'bold' } },
+                { content: document.getElementById('tFood').innerText, styles: { fontStyle: 'bold' } },
+                { content: document.getElementById('tHotel').innerText, styles: { fontStyle: 'bold' } },
+                { content: document.getElementById('tLocal').innerText, styles: { fontStyle: 'bold' } },
+                { content: document.getElementById('tMisc').innerText, styles: { fontStyle: 'bold' } },
+                { content: document.getElementById('tGrand').innerText, styles: { fontStyle: 'bold', halign: 'right' } },
+                { content: '' }
+            ]);
+
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 2,
+                head: [["DATE", "TICKET NO", "PARTICULARS OF EXPENSE", "Kilometer Travelling", "Food & Beverages", "Hotel Stay", "Local Conveyance", "Misc Expense", "TOTAL", "Remarks"]],
+                body: tableBody, 
+                theme: 'grid', 
+                headStyles: { fillColor: false, textColor: [0, 0, 0], fontStyle: 'bold', fontSize: 8, halign: 'center', lineColor: [80, 80, 80], lineWidth: 0.2 },
+                bodyStyles: { fontSize: 8, textColor: [0, 0, 0], halign: 'center', cellPadding: 1.5, lineColor: [80, 80, 80], lineWidth: 0.2 },
+                columnStyles: { 
+                    0: { cellWidth: 22 }, 
+                    1: { cellWidth: 20 }, 
+                    2: { cellWidth: 80, halign: 'left' }, 
+                    3: { cellWidth: 22 }, 
+                    4: { cellWidth: 20 }, 
+                    5: { cellWidth: 20 }, 
+                    6: { cellWidth: 22 }, 
+                    7: { cellWidth: 20 }, 
+                    8: { cellWidth: 22, halign: 'right', fontStyle: 'bold' }, 
+                    9: { cellWidth: 33, halign: 'left' } 
+                },
+                margin: { left: startX, right: startX }
+            });
+
+            doc.autoTable({
+                startY: doc.lastAutoTable.finalY + 3,
+                body: [[
+                    `Purpose of Visit :- ${document.getElementById('c_purpose').value || ''}\n\nEmp Sign :- ${document.getElementById('c_sign').value || ''}\n\nDate :-`, 
+                    `Reporting Authority Approval :\n\n\nDate :-`, 
+                    `Expense Re-imbursed (In Words) :\n${document.getElementById('words').value || ''}\n\nFinal Approved By :` 
+                ]],
+                theme: 'grid', 
+                bodyStyles: { fontSize: 8, textColor: [0, 0, 0], cellPadding: 3, minCellHeight: 25, lineColor: [80, 80, 80], lineWidth: 0.2 }, 
+                columnStyles: {
+                    0: { cellWidth: infoColW },
+                    1: { cellWidth: infoColW },
+                    2: { cellWidth: infoColW }
+                },
+                margin: { left: startX, right: startX }
+            });
+
+            const empCode = document.getElementById('c_empcode').value.trim() !== '' ? document.getElementById('c_empcode').value.trim() : 'Record';
+            doc.save(`Travel_Expense_Sheet_${empCode}.pdf`);
+        }
+
+        window.onload = function() { 
+            loadTracker(); 
+            loadMoneyData(); 
+            loadConveyance();
+        };
+    </script>
+</body>
+</html>
